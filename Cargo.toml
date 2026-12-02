@@ -1,0 +1,28 @@
+[package]
+name = "laravel-webhook-server"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+description = "Send signed webhooks from Laravel Rust: a port of spatie/laravel-webhook-server."
+repository = "https://github.com/rivervo/laravel-webhook-server"
+readme = "README.md"
+keywords = ["laravel", "webhooks", "webhook", "hmac", "queue"]
+categories = ["web-programming", "web-programming::http-client"]
+include = ["src/**", "Cargo.toml", "README.md", "LICENSE.md", "CHANGELOG.md", "rustfmt.toml"]
+
+[dependencies]
+laravel-rust = { version = "0.1.4", default-features = false }
+fastrand = "2"
+hex = "0.4"
+hmac = "0.13"
+httpdate = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+thiserror = "2"
+
+[dev-dependencies]
+laravel-rust = { version = "0.1.4", default-features = false, features = ["database", "database-sqlite"] }
+# Tests only: the round trip to the receiving side. The published crate doesn't depend on it.
+laravel-webhook-client = { path = "../laravel-webhook-client" }

@@ -1,0 +1,9 @@
+# Changelog
+
+All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## Unreleased
+
+## 0.1.0 — 2026-12-02
+
+First release, following spatie/laravel-webhook-server 4.0.0: `WebhookCall` with the same signature (HMAC-SHA256 of the JSON body) and headers, `CallWebhookJob` with tries, `ExponentialBackoffStrategy`, response-aware retries, `dispatch_sync` and the conditional dispatches, and the four events.
