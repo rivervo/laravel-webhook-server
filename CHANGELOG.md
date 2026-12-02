@@ -4,6 +4,10 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+## 0.1.1 — 2026-12-02
+
+- A failing `WebhookCallSucceededEvent` or `WebhookCallFailedEvent` listener no longer makes the call run again at once and forever: the call is retried with the backoff and fails after its last try, as the job's `tries` bound it in PHP.
+
 ## 0.1.0 — 2026-12-02
 
 First release, following spatie/laravel-webhook-server 4.0.0: `WebhookCall` with the same signature (HMAC-SHA256 of the JSON body) and headers, `CallWebhookJob` with tries, `ExponentialBackoffStrategy`, response-aware retries, `dispatch_sync` and the conditional dispatches, and the four events.

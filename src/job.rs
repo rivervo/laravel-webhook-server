@@ -79,25 +79,38 @@ impl CallWebhookJob {
             Err(Failure::Invalid(message)) => (None, Some(("Invalid".to_owned(), message))),
         };
 
+        let stop_retrying = last_attempt || !self.should_retry_response(response.as_ref());
+        let retry_delay = Duration::from_secs(self.retry_delay_in_seconds(attempts, response.as_ref()));
+
         let Some((error_type, error_message)) = error else {
-            self.event(attempts, response, None).dispatch_succeeded().await?;
+            // A listener's error counts against the call's tries, as in PHP, where the job's
+            // `tries` bounds it: the job's own tries are unlimited, so an error returned here
+            // would run the call again at once, and forever...
+            if let Err(error) = self.event(attempts, response, None).dispatch_succeeded().await {
+                Self::listener_failed(attempt, error, stop_retrying, retry_delay);
+            }
             return Ok(());
         };
 
-        let stop_retrying = last_attempt || !self.should_retry_response(response.as_ref());
-
         if !stop_retrying {
-            attempt.release(Duration::from_secs(
-                self.retry_delay_in_seconds(attempts, response.as_ref()),
-            ));
+            attempt.release(retry_delay);
         }
 
         let event = self.event(attempts, response, Some((error_type.clone(), error_message.clone())));
-        event.clone().dispatch_failed().await?;
+        let dispatched = async {
+            event.clone().dispatch_failed().await?;
+            if stop_retrying {
+                event.dispatch_final().await?;
+            }
+            Ok::<_, laravel::Error>(())
+        }
+        .await;
+        if let Err(error) = dispatched {
+            Self::listener_failed(attempt, error, stop_retrying, retry_delay);
+            return Ok(());
+        }
 
         if stop_retrying {
-            event.dispatch_final().await?;
-
             if self.throw_exception_on_failure {
                 attempt.fail(WebhookCallFailed {
                     error_type,
@@ -113,6 +126,17 @@ impl CallWebhookJob {
 }
 
 impl CallWebhookJob {
+    /// An event listener failed: retry after the backoff while the call has tries left, and
+    /// fail the job for good after the last one.
+    fn listener_failed(attempt: &Attempt, error: laravel::Error, stop_retrying: bool, retry_delay: Duration) {
+        if stop_retrying {
+            attempt.fail(error);
+        } else {
+            laravel::report(error);
+            attempt.release(retry_delay);
+        }
+    }
+
     /// The URL the webhook is sent to: `getWebhookUrl`.
     ///
     /// # Errors

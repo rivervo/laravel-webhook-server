@@ -400,3 +400,33 @@ async fn it_applies_full_jitter_without_shortening_retry_after(app: Application)
         .await
         .assert_released_after(60.seconds());
 }
+
+/// An app whose `WebhookCallSucceededEvent` and `WebhookCallFailedEvent` listeners fail.
+fn app_with_failing_listeners() -> Application {
+    common::configure()
+        .with_events(|events, _| {
+            events.listen(|_: event::Event<WebhookCallSucceededEvent>| async {
+                Err::<(), _>(laravel::Error::msg("the succeeded listener failed"))
+            });
+            events.listen(|_: event::Event<WebhookCallFailedEvent>| async {
+                Err::<(), _>(laravel::Error::msg("the failed listener failed"))
+            });
+        })
+        .create()
+}
+
+#[laravel::test(app = app_with_failing_listeners)]
+async fn a_failing_listener_retries_the_call_with_the_backoff_until_the_tries_run_out(app: Application) {
+    for status in [200, 500] {
+        let http = client::fake().with("*", status);
+        let job = pushed(base_webhook()).await;
+
+        app.job(job.clone()).await.assert_released_after(10.seconds());
+        app.job(job.clone())
+            .attempt(2)
+            .await
+            .assert_released_after(100.seconds());
+        app.job(job).attempt(3).await.assert_failed();
+        http.assert_sent_count(3);
+    }
+}
