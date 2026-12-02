@@ -2182,6 +2182,8 @@ dependencies = [
 [[package]]
 name = "laravel-webhook-client"
 version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6180da662d419eb3dae5d3439e54af42b9505e4d3c83d2b48a8a6d9f224b8d98"
 dependencies = [
  "futures-util",
  "hex",
