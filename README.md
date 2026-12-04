@@ -24,7 +24,7 @@ To receive webhooks, take a look at [laravel-webhook-client](https://github.com/
 - [Events](#events)
 - [Testing](#testing)
 - [Differences from PHP](#differences-from-php)
-- [Not yet ported (planned for 0.2)](#not-yet-ported-planned-for-02)
+- [Not yet ported (planned for a later release)](#not-yet-ported-planned-for-a-later-release)
 - [License](#license)
 
 ## Installation
@@ -284,13 +284,13 @@ jobs.assert_pushed_where::<CallWebhookJob>(|pushed| pushed.job().webhook_url.as_
 - `dispatch` returns the queued job's ID rather than a `PendingDispatch`.
 - `on_queue` / `on_connection` take `Option<String>`.
 
-## Not yet ported (planned for 0.2)
+## Not yet ported (planned for a later release)
 
 - `webhook_job`: replacing `CallWebhookJob` with a subclass (for example to override `generateBody`).
-- `mutualTls()` and `verify_ssl` with a certificate authority path; `verify_ssl` is a `bool` in 0.1.
+- `mutualTls()` and `verify_ssl` with a certificate authority path; `verify_ssl` is a `bool` in the port.
 - `transferStats` on the events.
 - Queued listeners of the events (the events don't derive `Queueable`, and the response isn't serialized).
-- Proxies per scheme (PHP's proxy array); 0.1 takes one proxy URL for all requests.
+- Proxies per scheme (PHP's proxy array); the port takes one proxy URL for all requests.
 - Horizon tags: tags are passed to the events, but Laravel Rust's queue has no job tags.
 
 ## License
