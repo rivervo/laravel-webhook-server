@@ -1,0 +1,13 @@
+{
+  "ports": "spatie/laravel-webhook-server",
+  "parity": "partial",
+  "missing": [
+    "Custom webhook job class (webhook_job setting, e.g. overriding generateBody)",
+    "Mutual TLS (mutualTls())",
+    "verify_ssl with a certificate authority path",
+    "transferStats on the webhook events",
+    "Queued listeners for the webhook events",
+    "Proxies per scheme (proxy array)",
+    "Horizon job tags"
+  ]
+}
