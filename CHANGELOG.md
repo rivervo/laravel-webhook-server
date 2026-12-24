@@ -4,6 +4,13 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+## 0.5.0 — 2026-12-24
+
+- Requires laravel-rust 0.5 (`laravel-rust = "0.5"`). Applications follow the [laravel-rust upgrade guide](https://github.com/laravel/rust-framework/blob/v0.5.0/docs/upgrade.md).
+- Breaking: `WebhookCall::dispatch` returns `Option<JobId>`, as laravel-rust 0.5's `queue::dispatch` does (`None` only when a unique job is skipped; the webhook call job isn't unique, so a queued call returns `Some`). `dispatch_if` and `dispatch_unless` still return `Option<JobId>`: `None` when the condition doesn't hold, otherwise what `dispatch` returns.
+- The tests use laravel-webhook-client 0.5.
+- Dependencies: tokio 1.55.0, libc 0.2.192, thiserror 2.0.24, uuid 1.30.0 (lockfile).
+
 ## 0.4.0 — 2026-12-17
 
 - Requires laravel-rust 0.4 (`laravel-rust = "0.4"`; array choices in validation rules, `load_where` on models, a lowercase `Ulid` type). The crate uses none of the changed APIs, so there are no code changes; see laravel-rust's upgrade guide for the application side. Support laravel-rust 0.4, thanks @MElkmeshi, #1.

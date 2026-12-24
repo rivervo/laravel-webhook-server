@@ -281,7 +281,7 @@ jobs.assert_pushed_where::<CallWebhookJob>(|pushed| pushed.job().webhook_url.as_
 - `error_type` is `Status` (an unsuccessful status), `Connection` (no response) or `Invalid` (the request couldn't be built) instead of PHP's exception class names.
 - `with_headers` takes name/value pairs; a header has one value.
 - When the headers have no `Content-Type`, a body is sent as `application/json`; Guzzle sends no content type then.
-- `dispatch` returns the queued job's ID rather than a `PendingDispatch`.
+- `dispatch` returns the queued job's ID (`Option<JobId>`, as laravel-rust's `queue::dispatch` does) rather than a `PendingDispatch`.
 - `on_queue` / `on_connection` take `Option<String>`.
 
 ## Not yet ported (planned for a later release)

@@ -295,11 +295,14 @@ impl WebhookCall {
 
     /// Queues the call, after dispatching [`DispatchingWebhookCallEvent`]: `dispatch()`.
     ///
+    /// Returns the queued job's ID, as laravel-rust's `queue::dispatch` does: `None` only when
+    /// a unique job is skipped. The webhook call job isn't unique, so a queued call returns `Some`.
+    ///
     /// # Errors
     ///
     /// Fails with [`CouldNotCallWebhook`] when the URL or (for a signed call) the secret isn't
     /// set, and when the job can't be queued.
-    pub async fn dispatch(mut self) -> laravel::Result<JobId> {
+    pub async fn dispatch(mut self) -> laravel::Result<Option<JobId>> {
         self.prepare_for_dispatch()?;
 
         let job = &self.call_webhook_job;
@@ -325,14 +328,15 @@ impl WebhookCall {
         pending.await
     }
 
-    /// `dispatchIf`.
+    /// `dispatchIf`. Returns `None` when `condition` is false, and otherwise what
+    /// [`dispatch`](Self::dispatch) returns.
     ///
     /// # Errors
     ///
     /// Fails as [`dispatch`](Self::dispatch) does.
     pub async fn dispatch_if(self, condition: bool) -> laravel::Result<Option<JobId>> {
         if condition {
-            return self.dispatch().await.map(Some);
+            return self.dispatch().await;
         }
         Ok(None)
     }
